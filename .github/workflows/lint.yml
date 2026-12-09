@@ -1,0 +1,42 @@
+name: Linting
+
+on: [push, workflow_dispatch]
+
+jobs:
+  sonarqube:
+    # SonarQube läuft lokal (http://localhost:9000) und ist für die
+    # GitHub-hosted Runner nicht erreichbar -> eigener Runner auf dem PC
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Run code analysis
+        # Der Runner läuft auf Windows: in PowerShell wird eine
+        # Umgebungsvariable mit $env:NAME gelesen (in bash wäre es $SONAR_TOKEN)
+        shell: powershell
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: make linting SONAR_TOKEN="$env:SONAR_TOKEN"
+
+  eslint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - run: npm ci
+
+      - run: npm run lint
