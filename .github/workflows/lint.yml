@@ -10,12 +10,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # kein "cache: maven": auf dem self-hosted Runner bleibt ~/.m2 sowieso
+      # erhalten, der Upload des Caches (~400 MB) zu GitHub wäre unnötig
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "25"
-          cache: maven
-          cache-dependency-path: backend/pom.xml
 
       - name: Run code analysis
         # Der Runner läuft auf Windows: in PowerShell wird eine
