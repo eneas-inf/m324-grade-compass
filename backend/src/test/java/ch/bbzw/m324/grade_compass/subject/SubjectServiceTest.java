@@ -36,7 +36,7 @@ class SubjectServiceTest {
 
         SubjectResponse response = service.create(new CreateSubjectRequest("Mathe"));
 
-        assertThat(response.name()).isEqualTo("Mathe");
+        assertThat(response.name()).isEqualTo("Deutsch");
         verify(repository).save(any(Subject.class));
     }
 
