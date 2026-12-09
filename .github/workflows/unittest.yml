@@ -1,6 +1,12 @@
 name: Unit Test
 
-on: [push]
+# 3.3: nur starten, wenn sich etwas im Backend (oder an diesem Workflow) geändert hat
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/unittest.yml"
+  workflow_dispatch:
 
 jobs:
   unittest:
