@@ -7,8 +7,6 @@ SONAR_NETWORK ?= sonar-net
 REPOSITORY ?= $(shell echo "$${GITHUB_REPOSITORY:-local/m324-grade-compass}" | tr '[:upper:]' '[:lower:]')
 IMAGE ?= ghcr.io/$(REPOSITORY)/backend
 TAG ?= $(or $(GITHUB_SHA),local)
-DB_URL ?= jdbc:postgresql://localhost:5432/gcdb
-DB_USER ?= gcdbUser
 
 export MSYS_NO_PATHCONV=1
 
@@ -70,7 +68,7 @@ native:
 .PHONY:image
 
 image: native
-	docker build --build-arg DB_URL=$(DB_URL) --build-arg DB_USER=$(DB_USER) \
+	docker build $(if $(DB_URL),--build-arg DB_URL=$(DB_URL)) $(if $(DB_USER),--build-arg DB_USER=$(DB_USER)) \
 		--label org.opencontainers.image.source=https://github.com/$(REPOSITORY) \
 		-t $(IMAGE):$(TAG) -t $(IMAGE):latest backend
 

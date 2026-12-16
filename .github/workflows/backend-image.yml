@@ -3,9 +3,9 @@ name: Backend Image
 on: [push]
 
 env:
-    DB_URL: ${{ vars.DB_URL || 'jdbc:postgresql://localhost:5432/gcdb' }}
-    DB_USER: ${{ vars.DB_USER || 'gcdbUser' }}
-    REGISTRY: ghcr.io
+    DB_URL: ${{ vars.DB_URL }}
+    DB_USER: ${{ vars.DB_USER }}
+    JAVA_VERSION: "25"
 
 jobs:
     image:
@@ -19,7 +19,7 @@ jobs:
             - uses: graalvm/setup-graalvm@v1
               with:
                   distribution: graalvm
-                  java-version: "25"
+                  java-version: ${{ env.JAVA_VERSION }}
                   github-token: ${{ secrets.GITHUB_TOKEN }}
                   cache: maven
 
