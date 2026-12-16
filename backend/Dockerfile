@@ -1,12 +1,13 @@
-FROM maven:3-eclipse-temurin-25 AS build
-WORKDIR /app
-COPY pom.xml .
-RUN mvn -B dependency:go-offline
-COPY src ./src
-RUN mvn -B package -DskipTests
+FROM gcr.io/distroless/base-nossl-debian13:nonroot
 
-FROM eclipse-temurin:25-jre
+ARG DB_URL=jdbc:postgresql://localhost:5432/gcdb
+ARG DB_USER=gcdbUser
+
+ENV DB_URL=$DB_URL
+ENV DB_USER=$DB_USER
+
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+COPY --chmod=755 target/grade-compass app
+
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["/app/app"]
